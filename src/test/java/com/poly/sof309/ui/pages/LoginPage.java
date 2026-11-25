@@ -13,7 +13,7 @@ public class LoginPage {
     private WebDriver driver;
 
     // 1. Định nghĩa các Locator trên trang đăng nhập của web cá nhân
-    private By txtUsername = By.id("username");
+    private By txtUsername = By.id("identifier");
     private By txtPassword = By.id("password");
     private By btnLogin = By.xpath("//button[@type='submit']");
     private By lblErrorMessage = By.id("error-message");

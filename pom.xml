@@ -17,7 +17,7 @@
         <maven.compiler.target>17</maven.compiler.target>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <junit.jupiter.version>5.10.2</junit.jupiter.version>
-        <selenium.version>4.20.0</selenium.version>
+        <selenium.version>4.49.0</selenium.version>
         <!-- Phiên bản thư viện của web GameNest -->
         <jakarta.servlet.version>6.0.0</jakarta.servlet.version>
         <jakarta.websocket.version>2.1.1</jakarta.websocket.version>

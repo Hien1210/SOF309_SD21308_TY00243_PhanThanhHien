@@ -43,10 +43,9 @@ public class LoginTest {
 
     @Test
     @DisplayName("Test giao diện đăng nhập thành công")
-    @Disabled("Bỏ comment @Disabled khi đã khởi động web ở local để chạy thật")
     public void testLoginSuccessUI() {
         driver.get(BASE_URL);
-        loginPage.login("admin", "123");
+        loginPage.login("qa_test", "QaTest@2026!");
         Assertions.assertTrue(driver.getCurrentUrl().contains("/home") || driver.getCurrentUrl().contains("/dashboard"),
                 "Sau khi đăng nhập thành công phải chuyển về trang chủ");
     }
