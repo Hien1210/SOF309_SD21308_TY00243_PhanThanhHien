@@ -56,6 +56,17 @@
         </dependency>
 
         <!-- ============================================== -->
+        <!-- [Y4-P2] TESTNG: groups, @DataProvider,        -->
+        <!-- dependsOnMethods, ITestListener chụp ảnh lỗi  -->
+        <!-- ============================================== -->
+        <dependency>
+            <groupId>org.testng</groupId>
+            <artifactId>testng</artifactId>
+            <version>7.10.2</version>
+            <scope>test</scope>
+        </dependency>
+
+        <!-- ============================================== -->
         <!-- [Y1] THƯ VIỆN CỦA WEB GAMENEST                -->
         <!-- ============================================== -->
         <!-- Jakarta Servlet API (provided by Tomcat 10+) -->
@@ -143,9 +154,69 @@
                     <!-- Cho phép Mockito/ByteBuddy mock trên JDK mới hơn phiên bản
                          Byte Buddy chính thức hỗ trợ (vô hại trên JDK 17 ở CI). -->
                     <argLine>-Dnet.bytebuddy.experimental=true</argLine>
+                    <!-- [Bảo vệ CI Y5] CI/mvn test mặc định KHÔNG có server GameNest
+                         + SQL Server thật đang chạy, nên Selenium/TestNG (ui/**) chỉ
+                         được chạy thủ công ở local qua profile selenium-ui, không
+                         chạy trong lần `mvn test` mặc định. -->
+                    <excludes>
+                        <exclude>**/ui/**</exclude>
+                    </excludes>
                 </configuration>
+                <dependencies>
+                    <!-- Pin cứng provider JUnit Platform: tránh Surefire tự nhận
+                         nhầm sang TestNG provider khi testng.jar cũng có trên
+                         classpath test (từ khi thêm TestNG ở trên). -->
+                    <dependency>
+                        <groupId>org.apache.maven.surefire</groupId>
+                        <artifactId>surefire-junit-platform</artifactId>
+                        <version>3.2.5</version>
+                    </dependency>
+                </dependencies>
             </plugin>
         </plugins>
     </build>
+
+    <profiles>
+        <profile>
+            <id>selenium-ui</id>
+            <!-- [Y4] CHỈ CHẠY Ở MÁY LOCAL — cần app GameNest đang chạy thật ở
+                 http://localhost:8080 và SQL Server thật đang kết nối được.
+                   mvn test -Pselenium-ui                       (toàn bộ suite)
+                   mvn test -Pselenium-ui -Dgroups=smoke         (chỉ smoke)
+                   mvn test -Pselenium-ui -Dgroups=regression    (chỉ regression) -->
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-surefire-plugin</artifactId>
+                        <version>3.2.5</version>
+                        <!-- `<dependencies>` của plugin là danh sách có cấu trúc riêng của
+                             Maven (không phải Xpp3Dom) nên combine.self KHÔNG có tác dụng
+                             ở đây - provider surefire-junit-platform (base) và
+                             surefire-testng (profile) vẫn luôn cộng dồn, không ghi đè được.
+                             Thay vì cố ghi đè provider, chặn hẳn việc quét class ở nhánh
+                             JUnit bằng exclude toàn bộ "**/*.java": provider TestNG vẫn chạy
+                             bình thường vì suiteXmlFiles tự chỉ định sẵn class cần chạy,
+                             không phụ thuộc kết quả quét này. -->
+                        <configuration>
+                            <excludes>
+                                <exclude>**/*.java</exclude>
+                            </excludes>
+                            <suiteXmlFiles>
+                                <suiteXmlFile>testng.xml</suiteXmlFile>
+                            </suiteXmlFiles>
+                        </configuration>
+                        <dependencies>
+                            <dependency>
+                                <groupId>org.apache.maven.surefire</groupId>
+                                <artifactId>surefire-testng</artifactId>
+                                <version>3.2.5</version>
+                            </dependency>
+                        </dependencies>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+    </profiles>
 </project>
 
