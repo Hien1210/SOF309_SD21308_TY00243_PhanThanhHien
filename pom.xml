@@ -217,6 +217,134 @@
                 </plugins>
             </build>
         </profile>
+
+        <profile>
+            <id>ci-selenium</id>
+            <!-- [CI] Chạy Selenium/TestNG group=smoke trong GitHub Actions với
+                 Tomcat 10.1.x + WAR thật do cargo-maven3-plugin tự deploy,
+                 SQL Server thật chạy trong services: container (xem
+                 .github/workflows/test.yml). KHÔNG dùng ở local - dùng
+                 selenium-ui cho local (SmartTomcat đã chạy sẵn).
+                   mvn verify -Pci-selenium -Dgroups=smoke
+                 DB_URL/DB_USERNAME/DB_PASSWORD phải được set làm biến môi
+                 trường của chính tiến trình `mvn` (job/step env: trong
+                 workflow) - Tomcat do Cargo khởi chạy là tiến trình con, tự
+                 động thừa hưởng (inherit) toàn bộ environment của tiến trình
+                 mvn, không cần cấu hình gì thêm trong Cargo (ProcessBuilder
+                 kế thừa env mặc định). -->
+            <build>
+                <plugins>
+                    <!-- Khởi động Tomcat 10.1.x thật, deploy WAR thật, ở phase
+                         pre-integration-test; tắt ở post-integration-test. -->
+                    <plugin>
+                        <groupId>org.codehaus.cargo</groupId>
+                        <artifactId>cargo-maven3-plugin</artifactId>
+                        <version>1.10.19</version>
+                        <configuration>
+                            <container>
+                                <containerId>tomcat10x</containerId>
+                                <type>installed</type>
+                                <zipUrlInstaller>
+                                    <url>https://archive.apache.org/dist/tomcat/tomcat-10/v10.1.62/bin/apache-tomcat-10.1.62.zip</url>
+                                    <!-- Thư mục cố định (không dùng ${java.io.tmpdir}
+                                         mặc định) để actions/cache có thể cache
+                                         lại, tránh tải lại Tomcat mỗi lần CI chạy. -->
+                                    <downloadDir>${env.HOME}/.cargo/downloads</downloadDir>
+                                    <extractDir>${env.HOME}/.cargo/installs</extractDir>
+                                </zipUrlInstaller>
+                                <timeout>180000</timeout>
+                            </container>
+                            <configuration>
+                                <type>standalone</type>
+                                <home>${project.build.directory}/cargo/tomcat10x-home</home>
+                                <properties>
+                                    <cargo.servlet.port>8080</cargo.servlet.port>
+                                </properties>
+                            </configuration>
+                            <deployables>
+                                <deployable>
+                                    <type>war</type>
+                                    <location>${project.build.directory}/${project.build.finalName}.war</location>
+                                    <properties>
+                                        <!-- BẮT BUỘC "/" (KHÔNG dùng "ROOT" - bug
+                                             redeploy đã biết CARGO-1563): test
+                                             Selenium hardcode BASE_URL không có
+                                             context path
+                                             (http://localhost:8080/login), nên
+                                             WAR phải deploy ở context gốc. -->
+                                        <context>/</context>
+                                    </properties>
+                                </deployable>
+                            </deployables>
+                        </configuration>
+                        <executions>
+                            <execution>
+                                <id>start-tomcat</id>
+                                <phase>pre-integration-test</phase>
+                                <goals>
+                                    <goal>start</goal>
+                                </goals>
+                            </execution>
+                            <execution>
+                                <id>stop-tomcat</id>
+                                <phase>post-integration-test</phase>
+                                <goals>
+                                    <goal>stop</goal>
+                                </goals>
+                            </execution>
+                        </executions>
+                    </plugin>
+
+                    <!-- Chạy testng.xml (group=smoke qua -Dgroups=smoke) ở
+                         phase integration-test, SAU KHI Tomcat đã lên - không
+                         dùng Surefire vì Surefire của profile selenium-ui
+                         chạy ở phase `test`, QUÁ SỚM (trước khi Tomcat tồn
+                         tại). Failsafe là plugin HOÀN TOÀN RIÊNG BIỆT với
+                         Surefire, có <dependencies> riêng của chính nó -
+                         không lặp lại bug "2 execution Surefire dùng chung 1
+                         <dependencies>" đã gặp trước đó. -->
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-failsafe-plugin</artifactId>
+                        <version>3.2.5</version>
+                        <configuration>
+                            <suiteXmlFiles>
+                                <suiteXmlFile>testng.xml</suiteXmlFile>
+                            </suiteXmlFiles>
+                            <!-- Không fail build ngay ở integration-test: phải
+                                 để post-integration-test (cargo:stop) chạy
+                                 trước, rồi goal verify (phase verify) mới là
+                                 nơi build thật sự fail dựa trên
+                                 target/failsafe-reports/. -->
+                            <testFailureIgnore>true</testFailureIgnore>
+                        </configuration>
+                        <dependencies>
+                            <dependency>
+                                <groupId>org.apache.maven.surefire</groupId>
+                                <artifactId>surefire-testng</artifactId>
+                                <version>3.2.5</version>
+                            </dependency>
+                        </dependencies>
+                        <executions>
+                            <execution>
+                                <id>run-smoke-selenium</id>
+                                <phase>integration-test</phase>
+                                <goals>
+                                    <goal>integration-test</goal>
+                                </goals>
+                            </execution>
+                            <execution>
+                                <id>verify-smoke-selenium</id>
+                                <phase>verify</phase>
+                                <goals>
+                                    <goal>verify</goal>
+                                </goals>
+                            </execution>
+                        </executions>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
     </profiles>
 </project>
 

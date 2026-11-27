@@ -32,3 +32,105 @@ jobs:
         name: test-reports
         path: target/surefire-reports/
 
+  selenium-smoke:
+    runs-on: ubuntu-latest
+
+    services:
+      sqlserver:
+        image: mcr.microsoft.com/mssql/server:2022-latest
+        env:
+          ACCEPT_EULA: "Y"
+          MSSQL_SA_PASSWORD: "CiStrongP@ssw0rd!2026"
+        ports:
+          - 1433:1433
+        options: >-
+          --health-cmd="/opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P 'CiStrongP@ssw0rd!2026' -Q 'SELECT 1'"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+
+    env:
+      DB_URL: "jdbc:sqlserver://localhost:1433;databaseName=GameNestDB;encrypt=true;trustServerCertificate=true"
+      DB_USERNAME: "GameNestSvcLogin"
+      DB_PASSWORD: "CiSvcLoginP@ssw0rd!2026"
+      SA_PASSWORD: "CiStrongP@ssw0rd!2026"
+      SVC_LOGIN_PASSWORD: "CiSvcLoginP@ssw0rd!2026"
+      APP_LOGIN_PASSWORD: "CiAppLoginP@ssw0rd!2026"
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+          cache: maven
+
+      - name: Install sqlcmd (mssql-tools18)
+        run: |
+          curl -sSL -O https://packages.microsoft.com/config/ubuntu/$(lsb_release -rs)/packages-microsoft-prod.deb
+          sudo dpkg -i packages-microsoft-prod.deb
+          sudo apt-get update
+          sudo ACCEPT_EULA=Y apt-get install -y mssql-tools18 unixodbc-dev
+          echo "/opt/mssql-tools18/bin" >> "$GITHUB_PATH"
+
+      - name: Wait for SQL Server to accept connections
+        run: |
+          for i in $(seq 1 30); do
+            if /opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P "$SA_PASSWORD" -Q "SELECT 1" > /dev/null 2>&1; then
+              echo "SQL Server is ready."
+              exit 0
+            fi
+            echo "Waiting for SQL Server... ($i/30)"
+            sleep 5
+          done
+          echo "SQL Server did not become ready in time." >&2
+          exit 1
+
+      - name: Create GameNestDB
+        run: |
+          /opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P "$SA_PASSWORD" -Q "CREATE DATABASE GameNestDB;"
+
+      - name: Run DB migrations (db/*.sql, in order)
+        run: |
+          for f in $(ls db/*.sql | sort); do
+            echo "=== Running $f ==="
+            case "$f" in
+              db/05_recreate_applogin.sql)
+                /opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P "$SA_PASSWORD" -v APP_LOGIN_PASSWORD="$APP_LOGIN_PASSWORD" -i "$f"
+                ;;
+              db/06_gamenest_svc_login.sql)
+                /opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P "$SA_PASSWORD" -v SVC_LOGIN_PASSWORD="$SVC_LOGIN_PASSWORD" -i "$f"
+                ;;
+              *)
+                /opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P "$SA_PASSWORD" -i "$f"
+                ;;
+            esac
+          done
+
+      - name: Seed CI-only test accounts
+        run: |
+          /opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P "$SA_PASSWORD" -i .github/ci/seed-test-accounts.sql
+
+      - name: Cache Cargo-downloaded Tomcat distribution
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/downloads
+            ~/.cargo/installs
+          key: cargo-tomcat-10.1.62-${{ hashFiles('pom.xml') }}
+
+      - name: Run Selenium smoke tests against a real deployed GameNest + real SQL Server
+        run: mvn verify -Pci-selenium -Dgroups=smoke
+
+      - name: Upload Selenium test reports and screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: selenium-smoke-reports
+          path: |
+            target/failsafe-reports/
+            screenshots/
+
