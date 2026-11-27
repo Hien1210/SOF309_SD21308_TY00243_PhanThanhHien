@@ -43,6 +43,7 @@ cloudinary.properties
 .smarttomcat/
 out/
 
-# [Y4-P2] Ảnh chụp màn hình do ScreenshotListener tự sinh khi Selenium/TestNG
-# fail - chỉ sinh ra ở local/CI, không commit lên Git.
-/screenshots/
+# [Y4-P2] screenshots/ do ScreenshotListener tự sinh khi Selenium/TestNG fail.
+# Thầy yêu cầu nộp thư mục này làm bằng chứng cơ chế chụp ảnh lỗi hoạt động
+# (xem README.md, sản phẩm nghiệm thu Tuần 4) nên KHÔNG gitignore - commit
+# thật ảnh lỗi sinh ra, không để tích lũy rác qua từng lần chạy.
