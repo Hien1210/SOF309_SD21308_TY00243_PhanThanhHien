@@ -1,0 +1,23 @@
+# Nhật ký AI: Xây dựng Selenium Page Object Model + TestNG nâng cao (Y4-P1 & Y4-P2)
+
+## 1. Ngữ cảnh & Mục tiêu
+Dự án đã có sẵn `LoginPage.java`/`LoginTest.java` (JUnit) pass thật cho TC_AUTH_01. Mục tiêu đợt này là mở rộng đúng những gì đề bài yêu cầu ở Tuần 3-4 mà dự án còn thiếu: thêm Page Object cho Đăng ký (`RegisterPage`) và CRUD Game Admin (`GamePage`, tương đương "ProductPage" trong đề bài gốc), rồi nâng cấp lên TestNG với `groups`, `@DataProvider`, `dependsOnMethods`, và `ITestListener` tự chụp ảnh lỗi — đồng thời không được làm hỏng CI (Y5) đang chạy xanh.
+
+## 2. Câu lệnh đã gửi cho AI (Prompt)
+> "Mình cần mở rộng Selenium cho Y4-P1 và Y4-P2. Trước khi code, hãy khảo sát thật: đọc trực tiếp JSP/Servlet/Filter của trang Đăng ký+OTP và trang CRUD Game Admin để lấy đúng locator, URL, hành vi redirect/forward thật; kiểm tra `pom.xml` xem cần thêm gì để chạy song song JUnit (CI) và TestNG (local) mà không phá CI đang xanh; kiểm tra DB xem đã có tài khoản ADMIN test chưa. Sau đó lên plan chi tiết rồi mới code."
+>
+> (Sau khi có kết quả chạy thật đầu tiên bị lỗi) "Chạy xong bị fail, đây là log lỗi — kiểm tra giúp."
+> *(lặp lại nhiều vòng: gửi log lỗi/ảnh chụp lỗi → AI chẩn đoán nguyên nhân → sửa code → yêu cầu chạy lại)*
+
+## 3. Kết quả do AI sinh ra (Raw Output)
+AI dùng 3 agent con đọc song song `register.jsp`/`register-verify.jsp`/`RegisterServlet`/`OtpService`, `admin/games/*.jsp`/các Servlet CRUD Game/`AdminAuthorizationFilter`, và `pom.xml`/`.github/workflows/test.yml` — từ đó sinh ra: `RegisterPage.java`, `GamePage.java`, `DriverFactory.java`, `ScreenshotListener.java`, `testng.xml`, 3 class test (`LoginDataDrivenTest`, `GameCrudTest`, `RegisterOtpTest`), và sửa `pom.xml` thêm TestNG + 1 profile Maven `selenium-ui` tách riêng khỏi `mvn test` mặc định.
+
+## 4. Chỉnh sửa của Sinh viên & Lý do sửa
+Phần này đặc biệt dài vì khi chạy thật trên máy, code do AI sinh lần đầu **không pass ngay** — phải qua nhiều vòng chạy thật → đọc log lỗi thật → sửa, đúng tinh thần "mình tự tay sửa lại chỗ AI làm sai" của Y6:
+
+- **Bug 1 — `required` HTML chặn test tên trống (TC_GAME_02):** AI viết `fillGameForm("", ...)` rồi submit, nhưng input `#name` có thuộc tính HTML `required` khiến trình duyệt tự chặn ngay từ client, request không bao giờ tới server để kiểm tra validation. → Thêm `GamePage.removeNameRequiredAttribute()` (gỡ `required` qua JavaScript) trước khi submit.
+- **Bug 2 — `pom.xml` lẫn 2 provider test:** Lần chạy `mvn test -Pselenium-ui` đầu tiên kéo luôn `LoginTest.java` (JUnit) chạy chung với các test TestNG, vì cố dùng `combine.self="override"` để ghi đè `<dependencies>` của plugin — nhưng thuộc tính này **không có tác dụng** với `<dependencies>` (đây là danh sách có cấu trúc riêng của Maven, không phải XML tự do như `<configuration>`) nên 2 provider (`surefire-junit-platform` và `surefire-testng`) luôn cộng dồn. → Sửa bằng cách khác chắc chắn hơn: thêm `<exclude>**/*.java</exclude>` ở nhánh profile để chặn hẳn việc quét class phía JUnit, còn TestNG vẫn chạy bình thường nhờ `suiteXmlFiles` tự chỉ định sẵn class cần chạy, không phụ thuộc kết quả quét.
+- **Bug 3 — Race condition khi đăng nhập:** Sau khi bấm nút Đăng nhập, code đọc `driver.getCurrentUrl()` ngay lập tức mà không đợi trình duyệt chuyển trang xong — khi server phản hồi chậm (máy đang chạy nhiều Selenium liên tục), test đọc trúng URL cũ, gây fail dây chuyền sang cả các test khác dùng chung `LoginPage.login()`. → Thêm `WebDriverWait` đợi 1 trong 2 điều kiện: URL rời khỏi `/login` (thành công) hoặc thông báo lỗi hiện ra (thất bại), đưa logic này vào thẳng `LoginPage.login()` để mọi nơi gọi lại đều tự động được lợi.
+- **Bug 4 — Timeout 10s không đủ cho request đầu tiên:** Lần đăng nhập đầu tiên trong cả suite (ngay sau khi Tomcat vừa khởi động) chậm hơn các lần sau do JSP biên dịch lần đầu + pool kết nối DB khởi tạo lần đầu. → Tăng timeout chờ đăng nhập từ 10s lên 20s.
+- **Phản hồi của người dùng (không phải lỗi code, mà là góp ý thực tế):** domain email `@example.com` dùng để đăng ký tài khoản test trong `RegisterOtpTest` tuy là domain ví dụ hợp lệ về mặt kỹ thuật nhưng không có hộp thư thật, khiến email OTP thật (gửi qua Gmail SMTP) bị bounce dội lại hộp thư của dự án mỗi lần chạy test. → Đổi sang `mailforspam.com` (domain nhận mail tạm thời thật, giống tài khoản `CR7` đã có sẵn trong DB), đảm bảo email không bị bounce mà cũng không dùng email cá nhân thật của ai (quan trọng vì repo bắt buộc Public).
+- **Kết quả cuối:** sau 4 vòng sửa lỗi, Selenium/TestNG suite đạt **14/14 pass** thật (`mvn test -Pselenium-ui`), còn `mvn test` mặc định (CI) vẫn chỉ chạy 30 unit test JUnit và giữ nguyên trạng thái xanh của Y5.
