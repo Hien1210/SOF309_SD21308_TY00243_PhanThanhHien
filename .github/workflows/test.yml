@@ -130,6 +130,12 @@ jobs:
       - name: Run Selenium smoke tests against a real deployed GameNest + real SQL Server
         run: mvn verify -Pci-selenium
 
+      - name: Show direct-TestNG diagnostic exception detail
+        if: always()
+        run: |
+          echo "=== test-output/testng-results.xml (truc tiep qua TestNG, khong qua Surefire) ==="
+          cat test-output/testng-results.xml 2>/dev/null || echo "(khong tim thay file)"
+
       - name: Check Selenium smoke test results
         run: |
           if grep -lE "Failures: [1-9]|Errors: [1-9]" target/smoke-reports/*.txt 2>/dev/null; then
