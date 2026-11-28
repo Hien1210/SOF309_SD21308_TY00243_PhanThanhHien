@@ -295,6 +295,50 @@
                         </executions>
                     </plugin>
 
+                    <!-- [CHẨN ĐOÁN TẠM - sẽ gỡ sau khi tìm ra nguyên nhân]
+                         Gọi THẲNG org.testng.TestNG bằng `java`, KHÔNG qua
+                         Surefire, ngay sau khi Tomcat đã lên (cùng phase
+                         integration-test, chạy TRƯỚC execution Surefire bên
+                         dưới). Mục đích: tách xem lỗi "driver luôn null" là
+                         do riêng lớp surefire-testng provider (Maven) bọc
+                         quanh TestNG, hay là lỗi ở chính TestNG lõi khi chạy
+                         trên môi trường CI này - loại trừ hẳn Surefire khỏi
+                         phương trình. Xem log bước "exec:exec
+                         (testng-direct-diagnostic)" trong CI để so sánh. -->
+                    <plugin>
+                        <groupId>org.codehaus.mojo</groupId>
+                        <artifactId>exec-maven-plugin</artifactId>
+                        <version>3.2.0</version>
+                        <executions>
+                            <execution>
+                                <id>testng-direct-diagnostic</id>
+                                <phase>integration-test</phase>
+                                <goals>
+                                    <goal>exec</goal>
+                                </goals>
+                                <configuration>
+                                    <executable>java</executable>
+                                    <classpathScope>test</classpathScope>
+                                    <workingDirectory>${project.basedir}</workingDirectory>
+                                    <!-- TestNG CLI exit != 0 khi có test fail - KHÔNG để
+                                         build dừng hẳn ở đây, vẫn cần cargo:stop (sau) và
+                                         run-smoke-selenium chạy để so sánh song song. -->
+                                    <successCodes>
+                                        <successCode>0</successCode>
+                                        <successCode>1</successCode>
+                                        <successCode>2</successCode>
+                                    </successCodes>
+                                    <arguments>
+                                        <argument>-cp</argument>
+                                        <classpath/>
+                                        <argument>org.testng.TestNG</argument>
+                                        <argument>testng-ci-smoke.xml</argument>
+                                    </arguments>
+                                </configuration>
+                            </execution>
+                        </executions>
+                    </plugin>
+
                     <!-- Chạy testng.xml (group=smoke qua -Dgroups=smoke) ở
                          phase integration-test, SAU KHI Tomcat đã lên.
 
