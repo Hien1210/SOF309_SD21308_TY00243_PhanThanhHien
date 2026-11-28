@@ -328,11 +328,19 @@
                                         <successCode>1</successCode>
                                         <successCode>2</successCode>
                                     </successCodes>
+                                    <!-- Dùng -testclass (KHÔNG dùng suite XML, KHÔNG lọc
+                                         nhóm) - TestNG mặc định hoàn toàn thuần, để loại
+                                         trừ hẳn khả năng do chính testng-ci-smoke.xml hay
+                                         cơ chế lọc nhóm gây ra (đã nghi ngờ trước đó).
+                                         Nếu driver vẫn null ở đây -> chắc chắn do môi
+                                         trường (Chrome/driver) trên runner, không liên
+                                         quan gì tới suite XML hay groups. -->
                                     <arguments>
                                         <argument>-cp</argument>
                                         <classpath/>
                                         <argument>org.testng.TestNG</argument>
-                                        <argument>testng-ci-smoke.xml</argument>
+                                        <argument>-testclass</argument>
+                                        <argument>com.poly.sof309.ui.tests.GameCrudTest</argument>
                                     </arguments>
                                 </configuration>
                             </execution>
