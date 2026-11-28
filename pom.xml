@@ -354,6 +354,25 @@
                             </dependency>
                         </dependencies>
                         <executions>
+                            <!-- [FIX THẬT - tìm ra qua log CI] Plugin surefire ở build
+                                 gốc KHÔNG khai báo <executions> tường minh nên Maven
+                                 tự tạo execution ẩn "default-test" ở phase `test`.
+                                 Khi active profile này, <configuration> ở cấp plugin
+                                 (suiteXmlFiles=testng-ci-smoke.xml...) áp dụng luôn
+                                 cho CẢ execution ẩn đó -> 2 execution có cấu hình
+                                 giống nhau -> Surefire tự log "Skipping execution of
+                                 surefire because it has already been run for this
+                                 configuration" và SKIP hẳn execution thật
+                                 (run-smoke-selenium, sau khi Tomcat đã lên) - nghĩa
+                                 là bài test luôn thực thi ở execution ẩn, TRƯỚC KHI
+                                 Tomcat từng được cargo:start! Đây là nguyên nhân thật
+                                 của driver=null, không liên quan Failsafe/Surefire,
+                                 groups-filtering hay bản Ubuntu runner (đã loại oan).
+                                 Tắt hẳn execution ẩn khi profile này active. -->
+                            <execution>
+                                <id>default-test</id>
+                                <phase>none</phase>
+                            </execution>
                             <execution>
                                 <id>run-smoke-selenium</id>
                                 <phase>integration-test</phase>

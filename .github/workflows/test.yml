@@ -33,12 +33,11 @@ jobs:
         path: target/surefire-reports/
 
   selenium-smoke:
-    # [CI-DEBUG] Ghim bản Ubuntu LTS ổn định (24.04) thay vì "ubuntu-latest"
-    # (hiện đang trỏ tới ubuntu-26.04, một bản rất mới/chưa phải LTS tiêu
-    # chuẩn) - kiểm tra giả thuyết môi trường runner là nguyên nhân khiến
-    # @BeforeMethod của TestNG không bao giờ được gọi (driver luôn null),
-    # sau khi đã loại hết các giả thuyết về code/cấu hình (Failsafe vs
-    # Surefire, lọc nhóm qua dòng lệnh vs XML, annotation, version, instance).
+    # Ghim bản Ubuntu LTS ổn định (24.04) thay vì "ubuntu-latest" (hiện trỏ
+    # tới ubuntu-26.04, chưa phải bản LTS tiêu chuẩn) - không phải nguyên
+    # nhân gây lỗi driver=null (đã xác nhận qua log là do 2 execution
+    # Surefire trùng cấu hình, xem pom.xml), nhưng vẫn giữ ghim lại vì
+    # ubuntu-24.04 là môi trường ổn định/dự đoán được hơn cho CI lâu dài.
     runs-on: ubuntu-24.04
 
     services:
