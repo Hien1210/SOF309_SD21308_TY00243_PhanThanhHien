@@ -33,7 +33,13 @@ jobs:
         path: target/surefire-reports/
 
   selenium-smoke:
-    runs-on: ubuntu-latest
+    # [CI-DEBUG] Ghim bản Ubuntu LTS ổn định (24.04) thay vì "ubuntu-latest"
+    # (hiện đang trỏ tới ubuntu-26.04, một bản rất mới/chưa phải LTS tiêu
+    # chuẩn) - kiểm tra giả thuyết môi trường runner là nguyên nhân khiến
+    # @BeforeMethod của TestNG không bao giờ được gọi (driver luôn null),
+    # sau khi đã loại hết các giả thuyết về code/cấu hình (Failsafe vs
+    # Surefire, lọc nhóm qua dòng lệnh vs XML, annotation, version, instance).
+    runs-on: ubuntu-24.04
 
     services:
       sqlserver:
