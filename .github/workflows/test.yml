@@ -123,7 +123,7 @@ jobs:
           key: cargo-tomcat-10.1.62-${{ hashFiles('pom.xml') }}
 
       - name: Run Selenium smoke tests against a real deployed GameNest + real SQL Server
-        run: mvn verify -Pci-selenium -Dgroups=smoke
+        run: mvn verify -Pci-selenium
 
       - name: Check Selenium smoke test results
         run: |

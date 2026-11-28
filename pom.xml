@@ -332,14 +332,19 @@
                             <excludes>
                                 <exclude>**/*.java</exclude>
                             </excludes>
+                            <!-- testng-ci-smoke.xml (không phải testng.xml) - lọc
+                                 nhóm "smoke" NGAY TRONG XML, không dùng -Dgroups=
+                                 ở dòng lệnh: đã xác nhận qua debug thật trên CI
+                                 rằng truyền -Dgroups= cho provider surefire-testng
+                                 vô tình loại bỏ luôn @BeforeMethod/@AfterMethod
+                                 (không khai báo groups) ra khỏi suite, khiến
+                                 driver không bao giờ được khởi tạo. Lọc bằng XML
+                                 đúng theo tài liệu TestNG: configuration method
+                                 luôn chạy bất kể nhóm đang lọc. -->
                             <suiteXmlFiles>
-                                <suiteXmlFile>testng.xml</suiteXmlFile>
+                                <suiteXmlFile>testng-ci-smoke.xml</suiteXmlFile>
                             </suiteXmlFiles>
                             <testFailureIgnore>true</testFailureIgnore>
-                            <!-- [TẠM THỜI - chẩn đoán] loại trừ khả năng
-                                 System.out bị chuyển hướng ra file thay vì
-                                 in thẳng ra console log của job. -->
-                            <redirectTestOutputToFile>false</redirectTestOutputToFile>
                         </configuration>
                         <dependencies>
                             <dependency>

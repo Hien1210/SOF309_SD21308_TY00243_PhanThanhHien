@@ -29,22 +29,8 @@ public class LoginDataDrivenTest {
 
     @BeforeMethod
     public void setUp() {
-        // [TẠM THỜI - chẩn đoán lỗi driver null trên CI, vòng 2: bọc try-catch
-        // để bắt bất kỳ Throwable nào có thể đang bị nuốt âm thầm, và in
-        // identityHashCode để so sánh có đúng 1 instance giữa setUp() và
-        // test method hay không. Sẽ gỡ sau khi xác định xong.]
-        System.out.println("[DEBUG2] setUp() ENTER instance=" + System.identityHashCode(this)
-                + " thread=" + Thread.currentThread().getName());
-        try {
-            driver = DriverFactory.createChromeDriver();
-            loginPage = new LoginPage(driver);
-            System.out.println("[DEBUG2] setUp() SUCCESS instance=" + System.identityHashCode(this)
-                    + " driver=" + driver);
-        } catch (Throwable t) {
-            System.out.println("[DEBUG2] setUp() THREW: " + t);
-            t.printStackTrace(System.out);
-            throw t;
-        }
+        driver = DriverFactory.createChromeDriver();
+        loginPage = new LoginPage(driver);
     }
 
     @AfterMethod
@@ -63,16 +49,6 @@ public class LoginDataDrivenTest {
 
     @Test(dataProvider = "loginAccounts", groups = "smoke")
     public void testLoginDataDriven(String username, String password, boolean expectSuccess) {
-        System.out.println("[DEBUG2] testLoginDataDriven ENTER instance=" + System.identityHashCode(this)
-                + " driver=" + driver + " username=" + username);
-        // [TẠM THỜI - chẩn đoán vòng 3, sẽ gỡ sau khi xác định xong]
-        System.out.println("[DEBUG3] TestNG jar=" + org.testng.TestNG.class.getProtectionDomain().getCodeSource().getLocation());
-        for (java.lang.reflect.Method m : this.getClass().getDeclaredMethods()) {
-            if (m.isAnnotationPresent(org.testng.annotations.BeforeMethod.class)) {
-                System.out.println("[DEBUG3] Found @BeforeMethod on compiled class: " + m.getName());
-            }
-        }
-        System.out.println("[DEBUG3] All declared methods: " + java.util.Arrays.toString(this.getClass().getDeclaredMethods()));
         driver.get(BASE_URL);
         loginPage.login(username, password);
 
