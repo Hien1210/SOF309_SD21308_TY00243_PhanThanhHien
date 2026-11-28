@@ -27,13 +27,19 @@ public class LoginDataDrivenTest {
     private LoginPage loginPage;
     private final String BASE_URL = "http://localhost:8080/login";
 
-    @BeforeMethod
+    // groups khai báo tường minh (KHÔNG để trống) - đã xác nhận qua debug
+    // thật trên CI: TestNG 7.10.2 lọc theo <groups><run><include> trong
+    // suite XML (testng-ci-smoke.xml) VẪN loại bỏ configuration method nào
+    // không khai báo groups, dù tài liệu TestNG nói ngược lại. Khai báo đủ
+    // cả 2 nhóm đang dùng trong dự án để setUp/tearDown luôn được gọi dù
+    // suite lọc theo nhóm nào.
+    @BeforeMethod(groups = {"smoke", "regression"})
     public void setUp() {
         driver = DriverFactory.createChromeDriver();
         loginPage = new LoginPage(driver);
     }
 
-    @AfterMethod
+    @AfterMethod(groups = {"smoke", "regression"})
     public void tearDown() {
         DriverFactory.quitDriver();
     }

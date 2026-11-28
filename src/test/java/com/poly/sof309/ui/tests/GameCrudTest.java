@@ -40,14 +40,20 @@ public class GameCrudTest {
     private static final String NON_ADMIN_USERNAME = "qa_test";
     private static final String NON_ADMIN_PASSWORD = "QaTest@2026!";
 
-    @BeforeMethod
+    // groups khai báo tường minh (KHÔNG để trống) - đã xác nhận qua debug
+    // thật trên CI: TestNG 7.10.2 lọc theo <groups><run><include> trong
+    // suite XML (testng-ci-smoke.xml) VẪN loại bỏ configuration method nào
+    // không khai báo groups, dù tài liệu TestNG nói ngược lại. Khai báo đủ
+    // cả 2 nhóm đang dùng trong dự án để setUp/tearDown luôn được gọi dù
+    // suite lọc theo nhóm nào.
+    @BeforeMethod(groups = {"smoke", "regression"})
     public void setUp() {
         driver = DriverFactory.createChromeDriver();
         gamePage = new GamePage(driver);
         loginPage = new LoginPage(driver);
     }
 
-    @AfterMethod
+    @AfterMethod(groups = {"smoke", "regression"})
     public void tearDown() {
         DriverFactory.quitDriver();
     }
