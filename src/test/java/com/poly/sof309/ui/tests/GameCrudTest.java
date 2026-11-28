@@ -42,12 +42,9 @@ public class GameCrudTest {
 
     @BeforeMethod
     public void setUp() {
-        // [TẠM THỜI - chẩn đoán lỗi driver null trên CI, sẽ gỡ sau khi xác định xong]
-        System.out.println("[DEBUG] GameCrudTest.setUp() called on thread " + Thread.currentThread().getName());
         driver = DriverFactory.createChromeDriver();
         gamePage = new GamePage(driver);
         loginPage = new LoginPage(driver);
-        System.out.println("[DEBUG] GameCrudTest.setUp() finished, driver=" + driver);
     }
 
     @AfterMethod

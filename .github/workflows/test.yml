@@ -125,12 +125,20 @@ jobs:
       - name: Run Selenium smoke tests against a real deployed GameNest + real SQL Server
         run: mvn verify -Pci-selenium -Dgroups=smoke
 
+      - name: Check Selenium smoke test results
+        run: |
+          if grep -lE "Failures: [1-9]|Errors: [1-9]" target/smoke-reports/*.txt 2>/dev/null; then
+            echo "Selenium smoke tests failed - see target/smoke-reports/ above." >&2
+            exit 1
+          fi
+          echo "All Selenium smoke tests passed."
+
       - name: Upload Selenium test reports and screenshots
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: selenium-smoke-reports
           path: |
-            target/failsafe-reports/
+            target/smoke-reports/
             screenshots/
 

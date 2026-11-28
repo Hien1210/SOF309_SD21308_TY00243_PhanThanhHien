@@ -296,34 +296,46 @@
                     </plugin>
 
                     <!-- Chạy testng.xml (group=smoke qua -Dgroups=smoke) ở
-                         phase integration-test, SAU KHI Tomcat đã lên - không
-                         dùng Surefire vì Surefire của profile selenium-ui
-                         chạy ở phase `test`, QUÁ SỚM (trước khi Tomcat tồn
-                         tại). Failsafe là plugin HOÀN TOÀN RIÊNG BIỆT với
-                         Surefire, có <dependencies> riêng của chính nó -
-                         không lặp lại bug "2 execution Surefire dùng chung 1
-                         <dependencies>" đã gặp trước đó. -->
+                         phase integration-test, SAU KHI Tomcat đã lên.
+
+                         Đã thử dùng maven-failsafe-plugin trước đó nhưng
+                         phát hiện (qua chạy CI thật + log chẩn đoán): dù
+                         cùng provider surefire-testng, Failsafe KHÔNG gọi
+                         @BeforeMethod của các class test (xác nhận bằng
+                         println đặt ngay dòng đầu setUp() không in ra, và
+                         testng-results.xml tải từ Artifacts cũng không có
+                         bất kỳ dấu vết nào của việc setUp() được gọi) -
+                         trong khi Surefire ở profile selenium-ui luôn gọi
+                         đúng (14/14 pass ở local). Thay vì tiếp tục dò lý do
+                         bên trong Failsafe, dùng lại CHÍNH Surefire (đã
+                         chứng minh đúng) nhưng ép chạy ở phase
+                         integration-test qua <phase> tường minh, thay vì để
+                         mặc định ở phase `test`.
+
+                         `<excludes>**/*.java</excludes>` chặn hẳn việc quét
+                         class (để execution `test` phase mặc định của build
+                         gốc - vẫn áp dụng provider testng chung do
+                         <dependencies> cộng dồn - không vô tình quét trúng
+                         ui.tests.LoginTest.java); `testFailureIgnore=true`
+                         để cargo:stop (post-integration-test) vẫn kịp chạy
+                         dọn Tomcat dù có test fail - Surefire không có khái
+                         niệm "verify" tách riêng như Failsafe, nên việc làm
+                         build/job thật sự fail khi có test fail do 1 bước
+                         riêng trong test.yml tự đọc
+                         target/smoke-reports/*.txt đảm nhiệm. -->
                     <plugin>
                         <groupId>org.apache.maven.plugins</groupId>
-                        <artifactId>maven-failsafe-plugin</artifactId>
+                        <artifactId>maven-surefire-plugin</artifactId>
                         <version>3.2.5</version>
                         <configuration>
+                            <reportsDirectory>${project.build.directory}/smoke-reports</reportsDirectory>
+                            <excludes>
+                                <exclude>**/*.java</exclude>
+                            </excludes>
                             <suiteXmlFiles>
                                 <suiteXmlFile>testng.xml</suiteXmlFile>
                             </suiteXmlFiles>
-                            <!-- KHÔNG đặt testFailureIgnore ở đây: goal
-                                 integration-test của Failsafe vốn đã luôn
-                                 không làm build fail ngay (đúng thiết kế, để
-                                 post-integration-test/cargo:stop kịp chạy) -
-                                 goal verify (thực thi sau) mới là nơi QUYẾT
-                                 ĐỊNH build pass/fail dựa trên
-                                 target/failsafe-reports/. Đặt
-                                 testFailureIgnore=true ở <configuration>
-                                 dùng chung cho plugin sẽ vô tình áp dụng
-                                 luôn cho goal verify, khiến verify không
-                                 bao giờ báo fail nữa (bug đã gặp thật ở lần
-                                 chạy CI trước: 4/4 test fail nhưng build vẫn
-                                 báo BUILD SUCCESS). -->
+                            <testFailureIgnore>true</testFailureIgnore>
                         </configuration>
                         <dependencies>
                             <dependency>
@@ -337,14 +349,7 @@
                                 <id>run-smoke-selenium</id>
                                 <phase>integration-test</phase>
                                 <goals>
-                                    <goal>integration-test</goal>
-                                </goals>
-                            </execution>
-                            <execution>
-                                <id>verify-smoke-selenium</id>
-                                <phase>verify</phase>
-                                <goals>
-                                    <goal>verify</goal>
+                                    <goal>test</goal>
                                 </goals>
                             </execution>
                         </executions>
