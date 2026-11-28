@@ -336,6 +336,10 @@
                                 <suiteXmlFile>testng.xml</suiteXmlFile>
                             </suiteXmlFiles>
                             <testFailureIgnore>true</testFailureIgnore>
+                            <!-- [TẠM THỜI - chẩn đoán] loại trừ khả năng
+                                 System.out bị chuyển hướng ra file thay vì
+                                 in thẳng ra console log của job. -->
+                            <redirectTestOutputToFile>false</redirectTestOutputToFile>
                         </configuration>
                         <dependencies>
                             <dependency>
