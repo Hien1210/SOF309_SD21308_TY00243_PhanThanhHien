@@ -65,6 +65,14 @@ public class LoginDataDrivenTest {
     public void testLoginDataDriven(String username, String password, boolean expectSuccess) {
         System.out.println("[DEBUG2] testLoginDataDriven ENTER instance=" + System.identityHashCode(this)
                 + " driver=" + driver + " username=" + username);
+        // [TẠM THỜI - chẩn đoán vòng 3, sẽ gỡ sau khi xác định xong]
+        System.out.println("[DEBUG3] TestNG jar=" + org.testng.TestNG.class.getProtectionDomain().getCodeSource().getLocation());
+        for (java.lang.reflect.Method m : this.getClass().getDeclaredMethods()) {
+            if (m.isAnnotationPresent(org.testng.annotations.BeforeMethod.class)) {
+                System.out.println("[DEBUG3] Found @BeforeMethod on compiled class: " + m.getName());
+            }
+        }
+        System.out.println("[DEBUG3] All declared methods: " + java.util.Arrays.toString(this.getClass().getDeclaredMethods()));
         driver.get(BASE_URL);
         loginPage.login(username, password);
 
