@@ -311,12 +311,19 @@
                             <suiteXmlFiles>
                                 <suiteXmlFile>testng.xml</suiteXmlFile>
                             </suiteXmlFiles>
-                            <!-- Không fail build ngay ở integration-test: phải
-                                 để post-integration-test (cargo:stop) chạy
-                                 trước, rồi goal verify (phase verify) mới là
-                                 nơi build thật sự fail dựa trên
-                                 target/failsafe-reports/. -->
-                            <testFailureIgnore>true</testFailureIgnore>
+                            <!-- KHÔNG đặt testFailureIgnore ở đây: goal
+                                 integration-test của Failsafe vốn đã luôn
+                                 không làm build fail ngay (đúng thiết kế, để
+                                 post-integration-test/cargo:stop kịp chạy) -
+                                 goal verify (thực thi sau) mới là nơi QUYẾT
+                                 ĐỊNH build pass/fail dựa trên
+                                 target/failsafe-reports/. Đặt
+                                 testFailureIgnore=true ở <configuration>
+                                 dùng chung cho plugin sẽ vô tình áp dụng
+                                 luôn cho goal verify, khiến verify không
+                                 bao giờ báo fail nữa (bug đã gặp thật ở lần
+                                 chạy CI trước: 4/4 test fail nhưng build vẫn
+                                 báo BUILD SUCCESS). -->
                         </configuration>
                         <dependencies>
                             <dependency>

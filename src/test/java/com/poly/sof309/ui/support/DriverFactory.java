@@ -22,6 +22,8 @@ public final class DriverFactory {
     }
 
     public static WebDriver createChromeDriver() {
+        // [TẠM THỜI - chẩn đoán lỗi driver null trên CI, sẽ gỡ sau khi xác định xong]
+        System.out.println("[DEBUG] DriverFactory.createChromeDriver() entered, CI=" + System.getenv("CI"));
         ChromeOptions options = new ChromeOptions();
         if (Boolean.parseBoolean(System.getenv("CI"))) {
             options.addArguments("--headless=new");
@@ -30,6 +32,7 @@ public final class DriverFactory {
         }
 
         WebDriver driver = new ChromeDriver(options);
+        System.out.println("[DEBUG] new ChromeDriver(options) succeeded");
         driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(5));
         driver.manage().window().maximize();
         CURRENT.set(driver);

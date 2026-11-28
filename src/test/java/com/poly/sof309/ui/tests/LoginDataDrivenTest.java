@@ -29,8 +29,11 @@ public class LoginDataDrivenTest {
 
     @BeforeMethod
     public void setUp() {
+        // [TẠM THỜI - chẩn đoán lỗi driver null trên CI, sẽ gỡ sau khi xác định xong]
+        System.out.println("[DEBUG] LoginDataDrivenTest.setUp() called on thread " + Thread.currentThread().getName());
         driver = DriverFactory.createChromeDriver();
         loginPage = new LoginPage(driver);
+        System.out.println("[DEBUG] LoginDataDrivenTest.setUp() finished, driver=" + driver);
     }
 
     @AfterMethod
