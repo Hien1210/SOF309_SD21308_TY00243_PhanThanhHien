@@ -58,6 +58,14 @@
 | 15:03 | [`017aba9`](https://github.com/Hien1210/SOF309_SD21308_TY00243_PhanThanhHien/commit/017aba9) | Đổi chẩn đoán sang chạy TestNG không dùng file XML/không lọc nhóm - phát hiện PASS 10/10, thu hẹp đúng nguyên nhân về việc lọc nhóm. |
 | 15:09 | [`0825e10`](https://github.com/Hien1210/SOF309_SD21308_TY00243_PhanThanhHien/commit/0825e10) | **Tìm ra và sửa nguyên nhân thật #2:** khai báo rõ `groups` cho `@BeforeMethod`/`@AfterMethod`; dọn sạch toàn bộ code chẩn đoán tạm. **CI Selenium chạy xanh thật 100%** từ đây. Đã merge `--ff-only` lên `main` cùng ngày. |
 
+### 01/12/2026 - Hoàn thiện hồ sơ Y6 (ai-logs 05, 06 + AI Code Review)
+
+| Thời gian | Commit ID | Đã làm xong |
+|---|---|---|
+| 16:58 | [`b67bccf`](https://github.com/Hien1210/SOF309_SD21308_TY00243_PhanThanhHien/commit/b67bccf) | Thêm thư mục nhật ký cá nhân `nhat-ky-lam-sof309/` (tiến độ, nhật ký lỗi, lịch sử commit). |
+| 17:18 | [`f87d9b9`](https://github.com/Hien1210/SOF309_SD21308_TY00243_PhanThanhHien/commit/f87d9b9) | Y6: thêm nhật ký AI số 05 (`05_github_actions_ai.md`) - ghi lại đúng 2 nguyên nhân gốc của lỗi CI đã debug ngày 28/11. |
+| 18:11 | [`55a5073`](https://github.com/Hien1210/SOF309_SD21308_TY00243_PhanThanhHien/commit/55a5073) | Y6: áp dụng AI Code Review - xóa `SampleControllerTest.java` (file mẫu thừa, trùng mã TC), thêm `groups` cho `RegisterOtpTest` (phòng bug tương tự lỗi CI); thêm nhật ký AI số 06 (`06_code_review_ai.md`). **Đủ 6/6 file ai-logs**, đã merge lên `main`. |
+
 ---
 
 ## Tóm tắt: hành trình sửa lỗi CI (28/11)

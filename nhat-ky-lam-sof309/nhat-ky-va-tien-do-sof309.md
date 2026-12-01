@@ -1,6 +1,6 @@
 # Nhật ký & tiến độ môn SOF309 - Kiểm thử nâng cao cùng AI
 
-> Cập nhật lần cuối: 28/11/2026
+> Cập nhật lần cuối: 01/12/2026
 > Ghi theo đúng lộ trình 6 tuần trong `docs/HUONG_DAN_CHI_TIET_6_TUAN.md`.
 
 ## Tóm tắt nhanh: đang ở đâu rồi?
@@ -11,11 +11,11 @@
 | Tuần 2 | Y3 (Unit Test Controller với JUnit 5 + Mockito) | ✅ Xong |
 | Tuần 3 | Y4 - Phần 1 (Selenium Page Object Model cơ bản) | ✅ Xong |
 | Tuần 4 | Y4 - Phần 2 (TestNG nâng cao: groups, @DataProvider, dependsOnMethods, chụp ảnh lỗi) | ✅ Xong |
-| Tuần 5 | Y5 (CI/CD GitHub Actions chạy thật) + Y6 (ghi nhật ký debug AI) | ✅ Xong **Y5**; Y6 còn thiếu 2 file nhật ký |
-| Tuần 6 | Y6 (AI Code Review, soạn slide, đóng gói nộp bài) | ⏳ Chưa làm |
+| Tuần 5 | Y5 (CI/CD GitHub Actions chạy thật) + Y6 (ghi nhật ký debug AI) | ✅ Xong |
+| Tuần 6 | Y6 (AI Code Review, soạn slide, đóng gói nộp bài) | ✅ Xong **AI Code Review**; còn soạn slide + đóng gói |
 | Tuần 7 | Bảo vệ assignment | ⏳ Chưa tới |
 
-**Nói ngắn gọn:** đã làm xong hết phần code và hạ tầng kiểm thử (từ Y1 tới Y5), CI trên GitHub đã chạy xanh thật 100%. Phần còn thiếu chủ yếu là **hồ sơ/giấy tờ** cho Y6 (vài file nhật ký AI, slide thuyết trình, đóng gói nộp bài).
+**Nói ngắn gọn:** đã làm xong **toàn bộ phần code, hạ tầng kiểm thử và hồ sơ Y1-Y6** (CI trên GitHub chạy xanh thật 100%, đủ 6/6 file nhật ký AI, đã nhờ AI review và dọn code thừa). Việc còn lại chỉ là **chuẩn bị nộp bài**: soạn slide thuyết trình và đóng gói file zip.
 
 ---
 
@@ -33,7 +33,7 @@ Viết test cho tầng Service bằng JUnit 5, dùng **Mockito** để giả l�
 - `GameServiceTest.java`
 - `LoginServiceTest.java`
 - `RegisterServiceTest.java`
-- `SampleControllerTest.java`
+- ~~`SampleControllerTest.java`~~ (file mẫu/template gốc - đã xóa ở bước AI Code Review Y6 vì trùng mã test case với `LoginServiceTest.java`, xem phần Y6 bên dưới)
 
 ### Y4 - Phần 1: Selenium Page Object Model (POM)
 Xây dựng các class "Page Object" đại diện cho từng trang web, giúp code test không bị lặp lại và dễ sửa khi UI thay đổi:
@@ -61,23 +61,25 @@ Xây dựng các class "Page Object" đại diện cho từng trang web, giúp c
    - **Lỗi 2:** TestNG, khi lọc test theo nhóm (`smoke`) ngay trong file cấu hình XML, vô tình bỏ luôn bước "chuẩn bị" (`@BeforeMethod` - nơi tạo trình duyệt Chrome) nếu bước đó không được khai báo rõ thuộc nhóm nào. → Đã khai báo rõ nhóm cho bước chuẩn bị đó.
    - Sau khi sửa cả 2 lỗi: **CI chạy xanh thật 100%** trên cả nhánh làm việc và nhánh `main` (test thật trong ~23-25 giây, không phải báo xanh giả).
 
-### Y6 - Nhật ký làm việc với AI (debug log)
-Thư mục `docs/ai-logs/` đã có:
+### Y6 - Nhật ký làm việc với AI (debug log) + AI Code Review
+Thư mục `docs/ai-logs/` đã **đủ 6/6 file** theo đúng yêu cầu:
 - `01_test_design_ai.md` - nhật ký làm Test Plan/Test Case (Y2)
 - `02_junit_script_ai.md` - nhật ký viết JUnit (Y3)
 - `03_selenium_pom_ai.md` - nhật ký làm Selenium POM (Y4)
-- `04_debug_logs_ai.md` - nhật ký debug lỗi Selenium
+- `04_debug_logs_ai.md` - nhật ký debug lỗi Selenium ở local
+- `05_github_actions_ai.md` - nhật ký debug CI/CD (2 nguyên nhân gốc của lỗi `driver=null`)
+- `06_code_review_ai.md` - nhật ký nhờ AI review toàn bộ 13 file code test
 
-**Còn thiếu (theo yêu cầu Tuần 5 & Tuần 6):**
-- `05_github_actions_ai.md` - nhật ký debug CI/CD (chính là phần vừa làm ở trên, chưa viết ra file)
-- `06_code_review_ai.md` - nhật ký nhờ AI review lại toàn bộ code test (Tuần 6 mới cần)
+**Kết quả AI Code Review (Bước 6.1):** gửi toàn bộ code kiểm thử cho AI review theo 3 hướng (selector, code thừa, cấu trúc). Đã áp dụng 2 điểm:
+- Xóa `SampleControllerTest.java` (file mẫu cũ, trùng mã TC_AUTH_01/02 với case thật).
+- Thêm `groups = {"smoke", "regression"}` cho `setUp()`/`tearDown()` của `RegisterOtpTest.java` - nhất quán với 2 class đã sửa ở bug CI, phòng trước bug tương tự nếu chạy `-Dgroups=regression` ở local.
+- **Không xóa `LoginTest.java`** dù AI đề xuất ban đầu - vì đây là deliverable đích danh bắt buộc của Tuần 3 (đã nộp từ 22/11), không phải code thừa thật.
+- Đã xác nhận CI vẫn xanh 100% sau khi sửa, merge lên `main`.
 
 ---
 
 ## Việc còn lại (chưa làm)
 
-1. Viết file `docs/ai-logs/05_github_actions_ai.md` (ghi lại đúng 2 lỗi CI vừa debug ở trên).
-2. Qua Tuần 6: nhờ AI review code, viết `docs/ai-logs/06_code_review_ai.md`.
-3. Soạn slide thuyết trình (10-12 slide) theo đúng cấu trúc đề bài.
-4. Đóng gói file nộp bài (`<MSSV>_<HoTen>_SOF309_Assignment.zip`).
-5. Chuẩn bị cho Tuần 7 (bảo vệ assignment).
+1. Soạn slide thuyết trình (10-12 slide) theo đúng cấu trúc đề bài (Bước 6.3).
+2. Đóng gói file nộp bài (`<MSSV>_<HoTen>_SOF309_Assignment.zip`) (Bước 6.4).
+3. Chuẩn bị cho Tuần 7 (bảo vệ assignment).

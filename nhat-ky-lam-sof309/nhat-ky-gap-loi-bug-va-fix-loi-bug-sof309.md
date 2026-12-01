@@ -55,3 +55,12 @@
 - **Nguyên nhân:** Dùng cơ chế lọc nhóm test trong file cấu hình TestNG (chỉ chạy nhóm "smoke"). Thông thường, bước "chuẩn bị trước mỗi test" (`@BeforeMethod` - nơi tạo trình duyệt Chrome) phải luôn được chạy, không bị ảnh hưởng bởi việc lọc nhóm. Nhưng qua debug thật (gọi thẳng TestNG, bỏ qua hết các lớp trung gian của Maven), xác nhận: nếu bước chuẩn bị đó **không khai báo rõ nó thuộc nhóm nào**, việc lọc nhóm vẫn vô tình loại bỏ luôn nó.
 - **Cách sửa:** Khai báo rõ ràng 2 nhóm cho bước chuẩn bị/dọn dẹp (`@BeforeMethod(groups = {"smoke", "regression"})` và `@AfterMethod(groups = {"smoke", "regression"})`), để nó luôn được tính vào bất kỳ nhóm nào đang được lọc chạy.
 - **Kết quả sau khi sửa cả 2 lỗi:** CI chạy Selenium thật trên GitHub Actions xanh 100% (4/4 test pass, mất ~23-25 giây thời gian thật - không phải báo xanh giả).
+
+---
+
+## 9. Lỗi "chưa xảy ra nhưng chắc chắn sẽ dính" - phát hiện khi nhờ AI review code (Y6)
+
+- **Lỗi gặp phải:** Không phải lỗi đã xảy ra, mà là 1 **nguy cơ** phát hiện được khi nhờ AI review lại toàn bộ code test: file `RegisterOtpTest.java` có `@BeforeMethod`/`@AfterMethod` **chưa** được sửa giống 2 file kia (`LoginDataDrivenTest`, `GameCrudTest`) ở lỗi #8 phía trên.
+- **Nguyên nhân:** File `testng.xml` (dùng ở local) có sẵn dòng hướng dẫn chạy `mvn test -Pselenium-ui -Dgroups=regression`. Nếu ai thật sự gõ đúng lệnh này, `RegisterOtpTest` (có `@Test(groups = "regression")`) sẽ bị lọc trúng - và vì `setUp()`/`tearDown()` của nó chưa khai báo nhóm, sẽ dính lại **đúng bug `driver is null`** đã mất cả 1 ngày để debug ở lỗi #8.
+- **Cách sửa:** Thêm `groups = {"smoke", "regression"}` cho `setUp()`/`tearDown()` của `RegisterOtpTest.java` luôn, dù hiện tại chưa ai chạy đúng lệnh đó - sửa trước để tránh lặp lại đúng lỗi đã từng mất nhiều thời gian.
+- **Bài học:** Sau khi sửa 1 lỗi ở 1-2 nơi, nên rà lại toàn bộ project xem còn chỗ nào bị lỗi tương tự không (không chỉ sửa đúng chỗ đang báo lỗi), việc nhờ AI review code đã giúp tìm ra đúng chỗ này trước khi nó thực sự gây lỗi.
