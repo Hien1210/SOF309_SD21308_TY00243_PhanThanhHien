@@ -26,13 +26,17 @@ public class RegisterOtpTest {
     private RegisterPage registerPage;
     private final String BASE_URL_REGISTER = "http://localhost:8080/register";
 
-    @BeforeMethod
+    // groups khai báo tường minh (nhất quán với LoginDataDrivenTest/GameCrudTest
+    // sau khi tìm ra bug CI: TestNG loại bỏ configuration method không khai báo
+    // groups khi suite đang lọc nhóm - testng.xml có hướng dẫn chạy
+    // -Dgroups=regression ở local, nên phải khai báo để không dính lại bug đó).
+    @BeforeMethod(groups = {"smoke", "regression"})
     public void setUp() {
         driver = DriverFactory.createChromeDriver();
         registerPage = new RegisterPage(driver);
     }
 
-    @AfterMethod
+    @AfterMethod(groups = {"smoke", "regression"})
     public void tearDown() {
         DriverFactory.quitDriver();
     }
