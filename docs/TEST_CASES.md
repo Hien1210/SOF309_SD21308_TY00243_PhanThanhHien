@@ -1,5 +1,7 @@
 # BỘ KỊCH BẢN KIỂM THỬ (TEST CASES)
 
+> **Lưu ý cách đọc bảng:** Cột "Các bước thực hiện" luôn mô tả kịch bản theo góc nhìn người dùng/nghiệp vụ (mở trang, nhập liệu, bấm nút) — đây là cách viết Test Case chuẩn, không phụ thuộc việc sau này tự động hóa bằng công cụ gì. Cột **"Trạng thái"** mới là nơi cho biết tầng kiểm thử thực tế: **Pass (JUnit)** = tự động hóa ở tầng Service/Backend (gọi thẳng code Java, không qua trình duyệt — vì mục tiêu case đó chỉ cần kiểm tra logic xử lý); **Pass (Selenium/TestNG)** = tự động hóa qua UI thật (mở trình duyệt, gõ phím, click chuột).
+
 | Test Case ID | Chức năng | Mô tả ca kiểm thử | Loại test (Pos/Neg) | Các bước thực hiện | Dữ liệu kiểm thử (Test Data) | Kết quả mong đợi | Trạng thái (Pass/Fail) |
 | :---: | :---: | :--- | :---: | :--- | :--- | :--- | :---: |
 | **TC_REG_01** | Đăng ký | Đăng ký thành công với dữ liệu hợp lệ | Positive | 1. Mở `/register`<br>2. Nhập username/email/password hợp lệ<br>3. Bấm Đăng ký<br>4. Nhập đúng OTP 6 số nhận được | `hien_test01` / `hien_test01@gmail.com` / `Password123!` | Chuyển sang trang xác thực OTP, sau khi nhập đúng OTP → tạo account thành công, chuyển hướng đăng nhập | Pass (JUnit) |
