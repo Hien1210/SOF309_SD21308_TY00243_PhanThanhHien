@@ -26,6 +26,9 @@ bin/
 *.docx
 *.pptx
 *.xlsx
+# Ngoại lệ: báo cáo .docx do chính sinh viên tạo ra (không phải tài liệu
+# của giảng viên) - cần đưa lên Git để nộp bài.
+!docs/BAO_CAO_JUNIT_TESTNG_SELENIUM.docx
 Note.md
 HUONG_DAN_TRIEN_KHAI_ASSIGNMENT_GITHUB.md
 01-syllabus-guidelines/
