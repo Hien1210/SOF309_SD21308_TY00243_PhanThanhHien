@@ -18,6 +18,7 @@
             <class name="com.poly.sof309.ui.tests.LoginDataDrivenTest"/>
             <class name="com.poly.sof309.ui.tests.GameCrudTest"/>
             <class name="com.poly.sof309.ui.tests.RegisterOtpTest"/>
+            <class name="com.poly.sof309.ui.tests.GameSearchTest"/>
         </classes>
     </test>
 </suite>
