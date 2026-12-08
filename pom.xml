@@ -157,9 +157,15 @@
                     <!-- [Bảo vệ CI Y5] CI/mvn test mặc định KHÔNG có server GameNest
                          + SQL Server thật đang chạy, nên Selenium/TestNG (ui/**) chỉ
                          được chạy thủ công ở local qua profile selenium-ui, không
-                         chạy trong lần `mvn test` mặc định. -->
+                         chạy trong lần `mvn test` mặc định.
+                         [TestNG - Servlet Test] Tương tự, com/poly/sof309/testng/**
+                         (mock HttpServletRequest/Response, không cần server/DB thật
+                         nhưng vẫn tách riêng để tránh dính lẫn provider TestNG vào
+                         lần build JUnit mặc định) chỉ chạy qua profile riêng
+                         servlet-testng, xem bên dưới. -->
                     <excludes>
                         <exclude>**/ui/**</exclude>
+                        <exclude>**/testng/**</exclude>
                     </excludes>
                 </configuration>
                 <dependencies>
@@ -385,6 +391,49 @@
                                 </goals>
                             </execution>
                         </executions>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+
+        <profile>
+            <id>servlet-testng</id>
+            <!-- [TestNG - Servlet Test] Kiểm thử trực tiếp class Servlet (mock
+                 HttpServletRequest/Response/Session qua Mockito, gọi thẳng
+                 doPost()/doGet()) - KHÔNG mở trình duyệt, KHÔNG cần server
+                 GameNest/SQL Server thật đang chạy (khác hẳn selenium-ui).
+                 Đúng theo khuôn mẫu repo đề mẫu của giảng viên
+                 (SOF309ProjectTestDemo): TestNG là 1 tầng kiểm thử độc lập
+                 với Selenium, không phải framework điều phối Selenium.
+                   mvn test -Pservlet-testng                    (toàn bộ)
+                   mvn test -Pservlet-testng -Dgroups=smoke      (chỉ smoke)
+                 Mirror đúng pattern của selenium-ui: chặn quét class mặc
+                 định bằng exclude toàn bộ "**/*.java", để suiteXmlFiles tự
+                 chỉ định class cần chạy; không cần <executions> phức tạp
+                 kiểu ci-selenium vì không có Tomcat/timing gì phải né ở
+                 đây (mọi dependency đều bị mock, không chạm hạ tầng thật). -->
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-surefire-plugin</artifactId>
+                        <version>3.2.5</version>
+                        <configuration>
+                            <reportsDirectory>${project.build.directory}/servlet-testng-reports</reportsDirectory>
+                            <excludes>
+                                <exclude>**/*.java</exclude>
+                            </excludes>
+                            <suiteXmlFiles>
+                                <suiteXmlFile>testng-servlet.xml</suiteXmlFile>
+                            </suiteXmlFiles>
+                        </configuration>
+                        <dependencies>
+                            <dependency>
+                                <groupId>org.apache.maven.surefire</groupId>
+                                <artifactId>surefire-testng</artifactId>
+                                <version>3.2.5</version>
+                            </dependency>
+                        </dependencies>
                     </plugin>
                 </plugins>
             </build>

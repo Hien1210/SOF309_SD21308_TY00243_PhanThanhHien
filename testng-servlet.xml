@@ -1,0 +1,19 @@
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+<!--
+    [TestNG - Servlet Test] Suite riêng cho tầng kiểm thử Servlet (mock
+    HttpServletRequest/Response/Session, KHÔNG mở trình duyệt) - đúng theo
+    khuôn mẫu repo đề mẫu của giảng viên (SOF309ProjectTestDemo), tách
+    biệt hoàn toàn khỏi testng.xml (dùng cho Selenium, Y4).
+
+    Không có <listeners> vì không có browser/screenshot ở tầng này.
+    Chạy: mvn test -Pservlet-testng (toàn bộ) hoặc -Dgroups=smoke.
+-->
+<suite name="GameNestServletTestNGSuite" verbose="1">
+    <test name="ServletTests">
+        <classes>
+            <class name="com.poly.sof309.testng.LoginServletTest"/>
+            <class name="com.poly.sof309.testng.RegisterServletTest"/>
+            <class name="com.poly.sof309.testng.AdminGameCreateServletTest"/>
+        </classes>
+    </test>
+</suite>
