@@ -14,11 +14,18 @@ import static org.testng.Assert.assertTrue;
  * =========================================================================
  * [Y4-P2] Selenium thật cho luồng Đăng ký + xác thực OTP.
  *
- * Ứng với TC_REG_09 (OTP sai) trong docs/TEST_CASES.md. KHÔNG kiểm thử
- * TC_REG_10 (OTP hết hạn) ở đây: mã OTP thật chỉ được gửi qua email và lưu
- * dạng hash trong DB (xem OtpService.java), không có cơ chế test-mode trả
- * mã cố định, và chờ thật hết TTL (vài phút) sẽ làm suite chạy quá chậm.
- * Case này vẫn ở trạng thái Pending trong docs/TEST_CASES.md.
+ * Ứng với TC_REG_01 (đăng ký hợp lệ, mức UI) và TC_REG_09 (OTP sai) trong
+ * docs/TEST_CASES.md. KHÔNG kiểm thử TC_REG_10 (OTP hết hạn) ở đây: mã OTP
+ * thật chỉ được gửi qua email và lưu dạng hash trong DB (xem
+ * OtpService.java), không có cơ chế test-mode trả mã cố định, và chờ thật
+ * hết TTL (vài phút) sẽ làm suite chạy quá chậm. Case này vẫn ở trạng thái
+ * Pending trong docs/TEST_CASES.md.
+ *
+ * CÙNG LÝ DO ĐÓ: testRegisterValidDataShowsOtpVerification() (case dương
+ * tính) chỉ test được tới đúng lúc chuyển sang trang xác thực OTP - KHÔNG
+ * thể test tiếp tới "tài khoản được tạo thật", vì bước đó cần đọc đúng mã
+ * OTP thật từ hộp thư email (mailforspam.com), không có cách nào tự động
+ * đọc được trong phạm vi dự án này.
  * =========================================================================
  */
 public class RegisterOtpTest {
@@ -39,6 +46,23 @@ public class RegisterOtpTest {
     @AfterMethod(groups = {"smoke", "regression"})
     public void tearDown() {
         DriverFactory.quitDriver();
+    }
+
+    @Test(groups = "regression")
+    public void testRegisterValidDataShowsOtpVerification() {
+        long unique = System.currentTimeMillis();
+        String username = "qa_reg_ok_" + unique;
+        String email = "qa_reg_ok_" + unique + "@mailforspam.com";
+
+        driver.get(BASE_URL_REGISTER);
+        registerPage.registerAccount(username, email, "ValidPass@2026!", "QA Bot OK");
+
+        // Case dương tính (positive): chỉ xác nhận dữ liệu hợp lệ -> không có
+        // lỗi validate, server kích hoạt gửi OTP thành công -> chuyển đúng
+        // sang trang xác thực. KHÔNG xác nhận "tài khoản được tạo thật" (xem
+        // giới hạn đã ghi rõ trong Javadoc đầu file).
+        assertTrue(driver.getCurrentUrl().contains("/register/verify"),
+                "Đăng ký với dữ liệu hợp lệ phải chuyển sang trang xác thực OTP");
     }
 
     @Test(groups = "regression")
