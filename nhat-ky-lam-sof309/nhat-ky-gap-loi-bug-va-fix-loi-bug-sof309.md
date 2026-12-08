@@ -1,6 +1,6 @@
 # Nhật ký lỗi (bug) & cách sửa lỗi trong quá trình làm SOF309
 
-> Cập nhật lần cuối: 01/12/2026
+> Cập nhật lần cuối: 09/12/2026
 > Mỗi mục gồm: **Lỗi gặp phải** (triệu chứng thấy được) → **Nguyên nhân** (vì sao bị) → **Cách sửa**, giải thích đơn giản, không dùng nhiều thuật ngữ khó.
 
 ---
@@ -64,3 +64,24 @@
 - **Nguyên nhân:** File `testng.xml` (dùng ở local) có sẵn dòng hướng dẫn chạy `mvn test -Pselenium-ui -Dgroups=regression`. Nếu ai thật sự gõ đúng lệnh này, `RegisterOtpTest` (có `@Test(groups = "regression")`) sẽ bị lọc trúng - và vì `setUp()`/`tearDown()` của nó chưa khai báo nhóm, sẽ dính lại **đúng bug `driver is null`** đã mất cả 1 ngày để debug ở lỗi #8.
 - **Cách sửa:** Thêm `groups = {"smoke", "regression"}` cho `setUp()`/`tearDown()` của `RegisterOtpTest.java` luôn, dù hiện tại chưa ai chạy đúng lệnh đó - sửa trước để tránh lặp lại đúng lỗi đã từng mất nhiều thời gian.
 - **Bài học:** Sau khi sửa 1 lỗi ở 1-2 nơi, nên rà lại toàn bộ project xem còn chỗ nào bị lỗi tương tự không (không chỉ sửa đúng chỗ đang báo lỗi), việc nhờ AI review code đã giúp tìm ra đúng chỗ này trước khi nó thực sự gây lỗi.
+
+---
+
+## 10. Viết tầng TestNG-Servlet-mock bị lỗi biên dịch "doPost(...) has protected access" (09/12)
+
+- **Lỗi gặp phải:** Vừa viết xong 3 file test mới (test thẳng Servlet, không qua trình duyệt), biên dịch báo tới **12 lỗi** giống nhau: `doPost(...) has protected access in HttpServlet`.
+- **Nguyên nhân:** Method `doPost()`/`doGet()` của class `HttpServlet` (thư viện Jakarta) được khai báo `protected` - theo quy tắc của Java, chỉ gọi được nếu đứng **cùng package** hoặc là **lớp con**. File test mới nằm ở package khác hoàn toàn với các Servlet (`com.poly.sof309.testng` so với `com.gamenest.controller...`), nên gọi thẳng `servlet.doPost(...)` bị chặn ngay từ lúc biên dịch.
+- **Cách sửa:** Không sửa Servlet (vì không được đụng code DEV), mà viết thêm 2 method dùng **reflection** (`Method.setAccessible(true)`) trong file helper `ServletTestSupport.java` để "ép" gọi được method `protected` đó từ ngoài package. Sửa lại toàn bộ 12 chỗ gọi `servlet.doPost(...)` trong 3 file test sang gọi qua helper này. Biên dịch lại và chạy thật: **12/12 test pass**.
+
+## 11. Hiểu lầm về checkbox Profile trong IntelliJ Maven panel - khiến 1 lượt chạy test JUnit bình thường bị chạy nhầm thành Selenium (09/12)
+
+- **Lỗi gặp phải:** Chạy lệnh `test` (không gõ `-P` gì cả, ý định chỉ chạy JUnit mặc định) qua panel Maven của IntelliJ, nhưng kết quả lại chạy **toàn bộ Selenium** và báo `Tests run: 14, Failures: 11` với lỗi `ERR_CONNECTION_REFUSED` (vì lúc đó GameNest chưa được bật lên).
+- **Nguyên nhân:** Panel Maven của IntelliJ có 1 danh sách checkbox "Profiles" riêng, **tách biệt** với cờ `-P` gõ trực tiếp trên dòng lệnh. Nếu checkbox `selenium-ui` đang được tick sẵn từ lần chạy trước, nó vẫn âm thầm được áp dụng cho MỌI lệnh `test` tiếp theo, kể cả khi lệnh đó không gõ `-P` gì cả - vì panel coi tick checkbox là 1 cách cấu hình riêng, không phải chỉ có tác dụng khi gõ `-P` tường minh.
+- **Cách sửa:** Trước khi chạy `test` mặc định (chỉ muốn JUnit), phải **bỏ tick hết tất cả checkbox Profile** trong panel Maven trước, không chỉ dựa vào việc không gõ `-P` trên dòng lệnh. Chạy lại sau khi bỏ tick: `Tests run: 28, Failures: 0, BUILD SUCCESS` (đúng 28 JUnit, không dính Selenium).
+
+## 12. Test tìm kiếm game mới viết (`GameSearchTest`) bị fail do "chạy nhanh hơn trang web" (race condition) (09/12)
+
+- **Lỗi gặp phải:** Lần chạy thử đầu tiên của 2 test case mới (TC_GAME_13/14), 1 trong 2 case bị fail: `TimeoutException` - chờ 10 giây không thấy ô tìm kiếm xuất hiện ở trang `/games`.
+- **Nguyên nhân:** Test này cần 1 bước chuẩn bị (tạo 1 game mới qua trang Admin) trước khi mới chuyển sang trang công khai để tìm kiếm. Sau khi bấm nút "Lưu" tạo game, code chuyển trang **ngay lập tức** sang `/games` mà không chờ xác nhận việc tạo game đã thực sự hoàn tất và ổn định - y hệt kiểu lỗi #3 đã gặp trước đây (mục 3 phía trên), chỉ khác ở chỗ lần này xảy ra giữa 2 lượt điều hướng trang, không phải ngay sau khi bấm đăng nhập.
+- **Cách sửa:** Thêm 1 bước chờ (tái dùng method có sẵn `findGameRow()` - vốn đã tự chờ tối đa 10 giây) ngay sau khi bấm "Lưu" tạo game, để chắc chắn trang Admin đã hiển thị đúng game vừa tạo (nghĩa là đã ổn định hoàn toàn) rồi mới chuyển sang trang tìm kiếm. Chạy lại: **13/13 test pass**.
+- **Bài học:** Cùng 1 dạng lỗi (race condition - code chạy nhanh hơn trang web) có thể lặp lại ở bất kỳ chỗ nào có chuyển trang, không chỉ ở bước đăng nhập; viết test mới vẫn cần tự hỏi "bước trước có chắc chắn đã xong hẳn chưa" trước khi chuyển bước tiếp theo.

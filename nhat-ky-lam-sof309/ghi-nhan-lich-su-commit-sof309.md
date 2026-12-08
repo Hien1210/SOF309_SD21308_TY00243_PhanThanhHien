@@ -1,6 +1,6 @@
 # Lịch sử commit trong quá trình làm SOF309
 
-> Cập nhật lần cuối: 01/12/2026
+> Cập nhật lần cuối: 09/12/2026
 > Repo: [Hien1210/SOF309_SD21308_TY00243_PhanThanhHien](https://github.com/Hien1210/SOF309_SD21308_TY00243_PhanThanhHien)
 > Mỗi dòng: **Thời gian** - **ID commit (bấm vào để xem trên GitHub)** - **Đã làm xong việc gì**
 
@@ -65,6 +65,14 @@
 | 16:58 | [`b67bccf`](https://github.com/Hien1210/SOF309_SD21308_TY00243_PhanThanhHien/commit/b67bccf) | Thêm thư mục nhật ký cá nhân `nhat-ky-lam-sof309/` (tiến độ, nhật ký lỗi, lịch sử commit). |
 | 17:18 | [`f87d9b9`](https://github.com/Hien1210/SOF309_SD21308_TY00243_PhanThanhHien/commit/f87d9b9) | Y6: thêm nhật ký AI số 05 (`05_github_actions_ai.md`) - ghi lại đúng 2 nguyên nhân gốc của lỗi CI đã debug ngày 28/11. |
 | 18:11 | [`55a5073`](https://github.com/Hien1210/SOF309_SD21308_TY00243_PhanThanhHien/commit/55a5073) | Y6: áp dụng AI Code Review - xóa `SampleControllerTest.java` (file mẫu thừa, trùng mã TC), thêm `groups` cho `RegisterOtpTest` (phòng bug tương tự lỗi CI); thêm nhật ký AI số 06 (`06_code_review_ai.md`). **Đủ 6/6 file ai-logs**, đã merge lên `main`. |
+
+### 09/12/2026 - Bổ sung theo "đề mẫu" giảng viên gửi (TestNG-Servlet-mock + 2 Selenium còn thiếu)
+
+| Thời gian | Commit ID | Đã làm xong |
+|---|---|---|
+| 02:16 | [`4727ac1`](https://github.com/Hien1210/SOF309_SD21308_TY00243_PhanThanhHien/commit/4727ac1) | Thêm tầng TestNG-Servlet-mock mới (test thẳng Servlet, giả lập request/response, không mở trình duyệt) - 12 test case (TC_TN_01-12) trên 3 Servlet (`LoginServlet`, `RegisterServlet`, `AdminGameCreateServlet`), dùng reflection để không phải sửa code DEV. Đã verify qua CI thật, merge lên `main`. |
+| 02:42 | [`0c61161`](https://github.com/Hien1210/SOF309_SD21308_TY00243_PhanThanhHien/commit/0c61161) | Thêm 1 test Selenium "đăng ký thành công" (TC_REG_01, mức UI) vào `RegisterOtpTest.java` - trước đó file này chỉ có test nhánh lỗi (sai OTP). |
+| 03:12 | [`f68396a`](https://github.com/Hien1210/SOF309_SD21308_TY00243_PhanThanhHien/commit/f68396a) | Thêm `GameSearchPage.java` + `GameSearchTest.java` - 2 test Selenium mới (TC_GAME_13/14) cho trang tìm kiếm game công khai (`/games`), trước đó chưa có test nào. Tiện thể sửa luôn 1 race condition mới phát hiện khi viết test này (xem mục 12, file nhật ký lỗi). |
 
 ---
 
