@@ -1,4 +1,4 @@
-# Nhật ký AI: Debug stack trace trong lúc chạy Selenium/TestNG thật (Y5/Y6)
+ # Nhật ký AI: Debug stack trace trong lúc chạy Selenium/TestNG thật (Y5/Y6)
 
 ## 1. Ngữ cảnh & Mục tiêu
 Sau khi code Selenium/TestNG (Y4-P1/P2) chạy lần đầu trên máy local, liên tiếp gặp nhiều lỗi thật khi thực thi `mvn test -Pselenium-ui`. Mỗi lần fail, copy nguyên log lỗi (hoặc ảnh chụp màn hình do `ScreenshotListener` tự sinh) gửi cho AI phân tích nguyên nhân trước khi sửa, thay vì đoán mò.
